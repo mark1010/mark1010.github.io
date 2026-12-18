@@ -108,7 +108,9 @@ footer a{color:var(--ink)}
   const zoom=Math.min(2,Math.max(1,Math.floor((Math.min(window.innerWidth,1000)-80)/320)));
   window.emu=JSSpeccy(document.getElementById('emu'),{
     machine:48, zoom, sandbox:true, autoStart:false,
-    openUrl:new URL('edon.sna',location.href).href
+    // A fresh address each visit, so phones never reuse an old cached copy of the game.
+    // It must still end in .sna: JSSpeccy picks the file type from the end of the URL.
+    openUrl:new URL('edon.sna?v='+Date.now()+'&.sna',location.href).href
   });
 }
 </script>
