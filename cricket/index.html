@@ -86,7 +86,7 @@ footer a{color:var(--ink)}
 <script src="jsspeccy/jsspeccy.js"></script>
 <script>
 {
-  const zones=[["Blue","#2828ff","Too early: you miss"],["Red","#ff3030","Mistimed"],["Yellow","#ffff30","A bit off"],["Cyan","#30ffff","Good"],["Green","#30ff30","Spot on"],["Magenta","#ff30ff","Very late: risk of an edge"]];
+  const zones=[["White","#ffffff","Too early: you miss"],["Red","#ff3030","Mistimed"],["Yellow","#ffff30","A bit off"],["Cyan","#30ffff","Good"],["Green","#30ff30","Spot on"],["Magenta","#ff30ff","Very late: risk of an edge"]];
   document.getElementById('bars').innerHTML=zones.map(([t,c,r])=>`<div class="bar"><span><i class="sw" style="background:${c}"></i>${t}</span><span><b>${r}</b></span></div>`).join('');
   const holds=[["Tap","Push: gently into the field, safe"],["Hold","Drive: hard along the ground, often four"],["Long hold","Loft: in the air for six, but it can be caught"]];
   document.getElementById('holds').innerHTML=holds.map(([t,r])=>`<div class="bar"><span>${t}</span><span><b>${r}</b></span></div>`).join('');
