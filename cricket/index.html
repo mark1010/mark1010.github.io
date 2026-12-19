@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Edon Village Cricket</title>
-<meta name="claude:search" content="A playable ZX Spectrum 48K cricket game running in the JSSpeccy emulator in the browser. You bat for a village side chasing a total in a six-over cup final, stepping into line with the ball, timing each shot as it reaches the crease, and running between the wickets while fielders chase the ball. Touch buttons for left, right, swing and run. Retro 8-bit sports game in a green cricket-field page.">
+<title>Endon Village Cricket</title>
+<meta name="claude:search" content="A playable ZX Spectrum 48K cricket game running in the JSSpeccy emulator in the browser. You bat for a village side chasing a total in a six-over cup final, stepping into line with the ball, holding to wind up and letting go on a timing bar, and running between the wickets while fielders chase the ball. Touch buttons for left, right, swing and run. Retro 8-bit sports game in a green cricket-field page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -21,7 +21,7 @@ main{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;al
 .case{background:#18181b;border-radius:14px;padding:18px 18px 14px;box-shadow:0 18px 40px rgba(0,0,0,.35);justify-self:center;max-width:100%}
 .case .label{display:flex;justify-content:space-between;color:#a1a1aa;font:12px Silkscreen,monospace;margin-top:10px}
 #emu{display:flex;justify-content:center;overflow:hidden;max-width:100%}
-#pad{display:grid;grid-template-columns:1fr 1fr 2fr 1.4fr;gap:8px;margin-top:12px}
+#pad{display:grid;grid-template-columns:1fr 1fr 1.4fr 2fr;gap:8px;margin-top:12px}
 #pad button{min-height:56px;border:0;border-radius:10px;background:#3f3f46;color:#fff;font:18px Silkscreen,monospace;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #pad .swing{background:var(--ball)}
 #pad .run{background:#2563eb}
@@ -34,6 +34,7 @@ ol{margin:0;padding-left:1.3em}li{margin-bottom:6px}
 .bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
 .bar span:last-child{background:var(--deep);border-radius:6px;padding:4px 8px;min-width:fit-content}
 .bar b{color:var(--strip)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;vertical-align:-1px}
 .note{color:var(--soft);font-size:14px}
 kbd{font:14px Silkscreen,monospace;background:var(--deep);padding:1px 6px;border-radius:4px}
 footer{padding-bottom:28px;color:var(--soft);font-size:14px}
@@ -42,8 +43,8 @@ footer a{color:var(--ink)}
 </head>
 <body>
 <header>
-  <h1>Edon Village Cricket</h1>
-  <p>Village Cup Final, summer 1987. Edon C.C. need to chase down Gnosall's total in six overs with five wickets in hand. A ZX Spectrum 48K game, running here in an emulator.</p>
+  <h1>Endon Village Cricket</h1>
+  <p>Village Cup Final, summer 1987. Endon C.C. need to chase down Gnosall's total in six overs with five wickets in hand. A ZX Spectrum 48K game, running here in an emulator.</p>
 </header>
 <main>
   <div class="case">
@@ -51,10 +52,10 @@ footer a{color:var(--ink)}
     <div id="pad">
       <button type="button" data-k="79" aria-label="Step left (O)">&#9664;</button>
       <button type="button" data-k="80" aria-label="Step right (P)">&#9654;</button>
-      <button type="button" class="swing" data-k="32" aria-label="Swing (Space)">Swing</button>
       <button type="button" class="run" data-k="82" aria-label="Run (R)">Run</button>
+      <button type="button" class="swing" data-k="32" aria-label="Swing (Space)">Swing</button>
     </div>
-    <div class="label"><span>48K</span><span>edon.sna</span></div>
+    <div class="label"><span>48K</span><span>endon.sna</span></div>
   </div>
   <div>
     <section>
@@ -63,26 +64,32 @@ footer a{color:var(--ink)}
         <li>Press the play button on the screen to start the Spectrum (this also turns the sound on).</li>
         <li>Press any key, or <kbd>Swing</kbd>, to get past the title and match screens.</li>
         <li>Watch the ball's line and step across with <kbd>O</kbd> and <kbd>P</kbd> (or the arrow keys) to get your bat in line.</li>
-        <li>Swing with <kbd>Space</kbd> as the ball reaches the white crease.</li>
+        <li>Hold <kbd>Swing</kbd> (<kbd>Space</kbd>) to wind up, and let go to hit. Let go when the marker on the timing bar is in the green.</li>
+        <li>The longer you hold, the harder you hit: a quick tap pushes, a longer hold drives, and a long hold lofts it.</li>
         <li>Press <kbd>R</kbd> to run, and again for each extra run. If the throw beats you to the stumps, you're run out.</li>
         <li>Score more than Gnosall before you lose 5 wickets or the 6 overs run out.</li>
       </ol>
     </section>
     <section>
-      <h2>Timing</h2>
+      <h2>Timing bar</h2>
+      <p class="note">A marker runs along the bar under the pitch as the ball comes down. Where it is when you let go sets your timing.</p>
       <div class="bars" id="bars"></div>
-      <p class="note">Your timing also sets the direction: early goes to the left, late to the right. Fielders chase the ball and can catch a lofted shot as it comes down. Leave a ball on the stumps and you're bowled (or LBW).</p>
+      <h2 style="margin-top:20px">Hold</h2>
+      <div class="bars" id="holds"></div>
+      <p class="note">Your timing also sets the direction: early goes to the left, late to the right. Fielders chase the ball and can catch a lofted shot as it comes down. Leave a ball on the stumps, or never let go, and you're bowled (or LBW).</p>
     </section>
   </div>
 </main>
 <footer>
-  Emulation by <a href="https://github.com/gasman/jsspeccy3">JSSpeccy 3</a> by Matt Westcott, under the GNU GPL v3 (<a href="jsspeccy/COPYING.txt">licence</a>). Edon, its batsmen and the Red Lion are fictional.
+  Emulation by <a href="https://github.com/gasman/jsspeccy3">JSSpeccy 3</a> by Matt Westcott, under the GNU GPL v3 (<a href="jsspeccy/COPYING.txt">licence</a>). The match, the players and the Red Lion are fictional.
 </footer>
 <script src="jsspeccy/jsspeccy.js"></script>
 <script>
 {
-  const rows=[["Spot on","Lofted: six, or caught",100],["Good","Hard along the ground",80],["A bit off","Into the field, run!",60],["Mistimed","Dribbles, or skied",40],["Very late","Risk of an edge behind",24]];
-  document.getElementById('bars').innerHTML=rows.map(([t,r,w])=>`<div class="bar"><span>${t}</span><span style="width:${w}%"><b>${r}</b></span></div>`).join('');
+  const zones=[["Blue","#2828ff","Too early: you miss"],["Red","#ff3030","Mistimed"],["Yellow","#ffff30","A bit off"],["Cyan","#30ffff","Good"],["Green","#30ff30","Spot on"],["Magenta","#ff30ff","Very late: risk of an edge"]];
+  document.getElementById('bars').innerHTML=zones.map(([t,c,r])=>`<div class="bar"><span><i class="sw" style="background:${c}"></i>${t}</span><span><b>${r}</b></span></div>`).join('');
+  const holds=[["Tap","Push: gently into the field, safe"],["Hold","Drive: hard along the ground, often four"],["Long hold","Loft: in the air for six, but it can be caught"]];
+  document.getElementById('holds').innerHTML=holds.map(([t,r])=>`<div class="bar"><span>${t}</span><span><b>${r}</b></span></div>`).join('');
 
   // JSSpeccy listens for keys on its own container. Forward keys typed anywhere on the page to it,
   // and let the touch buttons press O, P, SPACE and R the same way.
@@ -110,7 +117,7 @@ footer a{color:var(--ink)}
     machine:48, zoom, sandbox:true, autoStart:false,
     // A fresh address each visit, so phones never reuse an old cached copy of the game.
     // It must still end in .sna: JSSpeccy picks the file type from the end of the URL.
-    openUrl:new URL('edon.sna?v='+Date.now()+'&.sna',location.href).href
+    openUrl:new URL('endon.sna?v='+Date.now()+'&.sna',location.href).href
   });
 }
 </script>
