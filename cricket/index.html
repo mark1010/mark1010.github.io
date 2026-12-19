@@ -22,7 +22,7 @@ main{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;al
 .case .label{display:flex;justify-content:space-between;color:#a1a1aa;font:12px Silkscreen,monospace;margin-top:10px}
 #emu{display:flex;justify-content:center;overflow:hidden;max-width:100%}
 #pad{display:grid;grid-template-columns:1fr 1fr 1.4fr 2fr;gap:8px;margin-top:12px}
-#pad button{min-height:56px;border:0;border-radius:10px;background:#3f3f46;color:#fff;font:18px Silkscreen,monospace;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#pad button{min-height:56px;border:0;border-radius:10px;background:#3f3f46;color:#fff;font:18px Silkscreen,monospace;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #pad .swing{background:var(--ball)}
 #pad .run{background:#2563eb}
 #pad button:active{filter:brightness(.8)}
@@ -65,7 +65,7 @@ footer a{color:var(--ink)}
         <li>Press any key, or <kbd>Swing</kbd>, to get past the title and match screens.</li>
         <li>Watch the ball's line and step across with <kbd>O</kbd> and <kbd>P</kbd> (or the arrow keys) to get your bat in line.</li>
         <li>Hold <kbd>Swing</kbd> (<kbd>Space</kbd>) to wind up, and let go to hit. Let go when the marker on the timing bar is in the green.</li>
-        <li>The longer you hold, the harder you hit: a quick tap pushes, a longer hold drives, and a long hold lofts it.</li>
+        <li>While you hold, a power bar grows along the bottom line: cyan is a push, yellow a drive, red a loft. So start holding early, as the ball is coming.</li>
         <li>Press <kbd>R</kbd> to run, and again for each extra run. If the throw beats you to the stumps, you're run out.</li>
         <li>Score more than Gnosall before you lose 5 wickets or the 6 overs run out.</li>
       </ol>
@@ -102,11 +102,12 @@ footer a{color:var(--ink)}
   });
   for(const btn of document.querySelectorAll('#pad button')){
     const k=+btn.dataset.k, key=k===32?' ':String.fromCharCode(k).toLowerCase();
-    const down=e=>{e.preventDefault();send('keydown',k,key);};
+    const down=e=>{e.preventDefault();if(e.pointerId!==undefined&&btn.setPointerCapture)try{btn.setPointerCapture(e.pointerId)}catch(_){};send('keydown',k,key);};
     const up=e=>{e.preventDefault();send('keyup',k,key);};
     btn.addEventListener('pointerdown',down);
     btn.addEventListener('pointerup',up);
-    btn.addEventListener('pointerleave',up);
+    btn.addEventListener('lostpointercapture',up);
+    btn.addEventListener('contextmenu',e=>e.preventDefault());
     btn.addEventListener('pointercancel',up);
     btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')down(e);});
     btn.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')up(e);});
